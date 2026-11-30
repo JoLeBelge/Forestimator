@@ -4,6 +4,7 @@ import 'package:fforestimator/dico/dico_apt.dart';
 import 'package:fforestimator/myicons.dart';
 import 'package:fforestimator/tools/geometry/geometry.dart' as pol;
 import 'package:fforestimator/tools/geometry_layer.dart';
+import 'package:fforestimator/tools/login.dart';
 import 'package:fforestimator/tools/stack_animated.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -385,18 +386,6 @@ double onCatalogueLayerSelectionButton = 10;
 double legendHeightColorTile = 0.01;
 // AttributeTable
 double attributeTableHeight = 75;
-
-proj4.Projection epsg4326 = proj4.Projection.get('EPSG:4326')!;
-proj4.Projection epsg31370 =
-    proj4.Projection.get('EPSG:31370') ??
-    proj4.Projection.add(
-      'EPSG:31370',
-      '+proj=lcc +lat_1=51.16666723333333 +lat_2=49.8333339 +lat_0=90 +lon_0=4.367486666666666 +x_0=150000.013 +y_0=5400088.438 +ellps=intl +towgs84=-106.8686,52.2978,-103.7239,0.3366,-0.457,1.8422,-1.2747 +units=m +no_defs +type=crs',
-    );
-
-proj4.Point epsg4326ToEpsg31370(proj4.Point spPoint) {
-  return epsg4326.transform(epsg31370, spPoint);
-}
 
 late DicoAptProvider dico;
 
@@ -978,3 +967,5 @@ void repeatTimer(Future<bool> Function() timeupCall, bool Function() stop, int r
     });
   }
 }
+
+Login login = Login();

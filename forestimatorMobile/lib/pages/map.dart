@@ -23,6 +23,7 @@ import 'package:internet_connection_checker_plus/internet_connection_checker_plu
 import 'package:fforestimator/tools/notification.dart';
 import 'dart:convert';
 import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
+import 'package:fforestimator/tools/crs.dart' as crs;
 
 class ForestimatorMap extends StatefulWidget {
   const ForestimatorMap({super.key});
@@ -100,20 +101,6 @@ class _ForestimatorMapState extends State<ForestimatorMap> {
 
   Offset get _mainmenuBarPos => Offset(gl.dsp.alignX(0), gl.dsp.alignY(gl.dsp.eqAlignBottom));
 
-  //https://github.com/fleaflet/flutter_map/blob/master/example/lib/pages/custom_crs/custom_crs.dart
-  late proj4.Projection epsg4326 = proj4.Projection.get('EPSG:4326')!;
-  // si epsg31370 est dans la db proj 4, on prend, sinon on définit
-  proj4.Projection epsg31370 =
-      proj4.Projection.get('EPSG:31370') ??
-      proj4.Projection.add(
-        'EPSG:31370',
-        '+proj=lcc +lat_1=51.16666723333333 +lat_2=49.8333339 +lat_0=90 +lon_0=4.367486666666666 +x_0=150000.013 +y_0=5400088.438 +ellps=intl +towgs84=-106.8686,52.2978,-103.7239,0.3366,-0.457,1.8422,-1.2747 +units=m +no_defs +type=crs',
-      );
-  // map extend in BL72.
-  final epsg31370Bounds = Rect.fromPoints(
-    Offset(42250.0, 21170.0), // lower left
-    Offset(295170.0, 167700.0), // upper right
-  );
 
   double tileSize = 256.0;
 
@@ -123,10 +110,10 @@ class _ForestimatorMapState extends State<ForestimatorMap> {
     return List.generate(nbZoom, (z) => maxResolution / pow(2, z));
   }
 
-  late var epsg31370CRS = Proj4Crs.fromFactory(
-    code: 'EPSG:31370',
-    proj4Projection: epsg31370,
-    bounds: epsg31370Bounds,
+  late var epsg3812CRS = Proj4Crs.fromFactory(
+    code: 'EPSG:3812',
+    proj4Projection: crs.epsg3812,
+    bounds: crs.epsg3812Bounds,
     resolutions: getResolutions2(15),
   );
 
@@ -154,7 +141,7 @@ class _ForestimatorMapState extends State<ForestimatorMap> {
         }
 
         String request =
-            "https://forestimator.gembloux.ulg.ac.be/api/anaPt/layers/$layersAnaPt/x/${ptBL72.x}/y/${ptBL72.y}";
+            "https://forestimator.gembloux.ulg.ac.be/api/anaPt/layers/$layersAnaPt/epsg/3812/x/${ptBL72.x}/y/${ptBL72.y}";
         try {
           var res = await http.get(Uri.parse(request));
           if (res.statusCode != 200) throw HttpException('${res.statusCode}');
@@ -222,18 +209,18 @@ class _ForestimatorMapState extends State<ForestimatorMap> {
   LatLng latlonTR = LatLng(0.0, 0.0);
 
   void initOtherValuesOnce() {
-    proj4.Point ptBotLeft = proj4.Point(x: epsg31370Bounds.bottomLeft.dx, y: epsg31370Bounds.bottomLeft.dy);
-    proj4.Point ptTopR = proj4.Point(x: epsg31370Bounds.topRight.dx, y: epsg31370Bounds.topRight.dy);
+    proj4.Point ptBotLeft = proj4.Point(x: crs.epsg3812Bounds.bottomLeft.dx, y: crs.epsg3812Bounds.bottomLeft.dy);
+    proj4.Point ptTopR = proj4.Point(x: crs.epsg3812Bounds.topRight.dx, y: crs.epsg3812Bounds.topRight.dy);
 
     // contraindre la vue de la map sur la zone de la Wallonie. ajout d'un peu de marge
     double margeInDegree = 0.1;
     latlonBL = LatLng(
-      epsg31370.transform(epsg4326, ptBotLeft).y + margeInDegree,
-      epsg31370.transform(epsg4326, ptBotLeft).x - margeInDegree,
+      crs.epsg3812.transform(crs.epsg4326, ptBotLeft).y + margeInDegree,
+      crs.epsg3812.transform(crs.epsg4326, ptBotLeft).x - margeInDegree,
     );
     latlonTR = LatLng(
-      epsg31370.transform(epsg4326, ptTopR).y - margeInDegree,
-      epsg31370.transform(epsg4326, ptTopR).x + margeInDegree,
+      crs.epsg3812.transform(crs.epsg4326, ptTopR).y - margeInDegree,
+      crs.epsg3812.transform(crs.epsg4326, ptTopR).x + margeInDegree,
     );
   }
 
@@ -282,7 +269,7 @@ class _ForestimatorMapState extends State<ForestimatorMap> {
                                   _doingAnaPt = true;
                                 });
                                 await _runAnaPt(
-                                  epsg4326.transform(epsg31370, proj4.Point(x: point.longitude, y: point.latitude)),
+                                  crs.epsg4326.transform(crs.epsg3812, proj4.Point(x: point.longitude, y: point.latitude)),
                                 );
                                 _pt = point;
                                 gl.refreshStack(() {
@@ -374,7 +361,7 @@ class _ForestimatorMapState extends State<ForestimatorMap> {
                               position.zoom,
                             );
                           },
-                          crs: epsg31370CRS,
+                          crs: epsg3812CRS,
                           initialZoom: (gl.globalMinZoom + gl.globalMaxZoom) / 2.0,
                           maxZoom: gl.globalMaxZoom,
                           minZoom: gl.globalMinZoom,
@@ -404,7 +391,7 @@ class _ForestimatorMapState extends State<ForestimatorMap> {
                                 if (_provider == null || _provider?.layerCode != selLayer.mCode) {
                                   _provider = TifFileTileProvider(
                                     refreshView: refreshView,
-                                    mycrs: epsg31370CRS,
+                                    mycrs: epsg3812CRS,
                                     sourceImPath: gl.dico.getRastPath(selLayer.mCode),
                                     layerCode: selLayer.mCode,
                                   );
@@ -474,7 +461,7 @@ class _ForestimatorMapState extends State<ForestimatorMap> {
                                     baseUrl: "${l.mUrl}?",
                                     format: 'image/png',
                                     layers: [l.mWMSLayerName],
-                                    crs: epsg31370CRS,
+                                    crs: epsg3812CRS,
                                     transparent: true,
                                   ),
                                   tileDimension: tileSize.round(),
@@ -2852,7 +2839,7 @@ class _ForestimatorMapState extends State<ForestimatorMap> {
                 refreshView(() {
                   _doingAnaPt = true;
                 });
-                await _runAnaPt(epsg4326.transform(epsg31370, proj4.Point(x: _pt!.longitude, y: _pt!.latitude)));
+                await _runAnaPt(crs.epsg4326.transform(crs.epsg3812, proj4.Point(x: _pt!.longitude, y: _pt!.latitude)));
                 gl.refreshStack(() {
                   popupForestimatorWindow(
                     id: "anaPres",
@@ -2954,7 +2941,7 @@ class _ForestimatorMapState extends State<ForestimatorMap> {
   }
 
   Offset _epsg4326ToEpsg31370(proj4.Point spPoint) {
-    return Offset(gl.epsg4326.transform(gl.epsg31370, spPoint).x, gl.epsg4326.transform(gl.epsg31370, spPoint).y);
+    return Offset(crs.epsg4326.transform(crs.epsg3812, spPoint).x, crs.epsg4326.transform(crs.epsg3812, spPoint).y);
   }
 
   double _computePathLength() {
@@ -3336,8 +3323,8 @@ class _ForestimatorMapState extends State<ForestimatorMap> {
                                         _doingAnaPt = true;
                                       });
                                       await _runAnaPt(
-                                        epsg4326.transform(
-                                          epsg31370,
+                                        crs.epsg4326.transform(
+                                          crs.epsg3812,
                                           proj4.Point(x: gl.position.longitude, y: gl.position.latitude),
                                         ),
                                       );
@@ -3932,7 +3919,7 @@ class _AnaPtPreview extends State<AnaPtPreview> {
     if (lastRequested == null || lastRequested != widget.position) {
       lastRequested = widget.position;
       _runAnaPtPreview(
-        gl.epsg4326ToEpsg31370(proj4.Point(x: widget.position.longitude, y: widget.position.latitude)),
+        crs.epsg4326ToEpsg3812(proj4.Point(x: widget.position.longitude, y: widget.position.latitude)),
         widget.after,
       );
     }
@@ -3986,7 +3973,7 @@ class _AnaPtPreview extends State<AnaPtPreview> {
     if (!gl.offlineMode && !gl.switcherMaps.first.offline) {
       if (internet) {
         String request =
-            "https://forestimator.gembloux.ulg.ac.be/api/anaPt/layers/${gl.getInterfaceSelectedLCode().first}/x/${ptBL72.x}/y/${ptBL72.y}";
+            "https://forestimator.gembloux.ulg.ac.be/api/anaPt/layers/${gl.getInterfaceSelectedLCode().first}/epsg/3812/x/${ptBL72.x}/y/${ptBL72.y}";
         try {
           var res = await http.get(Uri.parse(request));
           if (res.statusCode != 200) throw HttpException('${res.statusCode}');

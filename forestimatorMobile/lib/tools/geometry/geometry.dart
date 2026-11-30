@@ -14,6 +14,7 @@ import 'package:internet_connection_checker_plus/internet_connection_checker_plu
 import 'package:proj4dart/proj4dart.dart' as proj4;
 import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
+import 'package:fforestimator/tools/crs.dart' as crs;
 
 class Attribute {
   String type;
@@ -288,7 +289,7 @@ class Geometry {
   }
 
   Offset _epsg4326ToEpsg31370(proj4.Point spPoint) {
-    return Offset(gl.epsg4326.transform(gl.epsg31370, spPoint).x, gl.epsg4326.transform(gl.epsg31370, spPoint).y);
+    return Offset(crs.epsg4326.transform(crs.epsg3812, spPoint).x, crs.epsg4326.transform(crs.epsg3812, spPoint).y);
   }
 
   void _computeArea() {
@@ -324,12 +325,12 @@ class Geometry {
   String getPolyPointsString() {
     String coordinates = "";
     for (LatLng point in points) {
-      proj4.Point tLb72 = gl.epsg4326.transform(gl.epsg31370, proj4.Point(x: point.longitude, y: point.latitude));
+      proj4.Point tLb72 = crs.epsg4326.transform(crs.epsg3812, proj4.Point(x: point.longitude, y: point.latitude));
       coordinates = "$coordinates[${tLb72.x}, ${tLb72.y}],";
     }
     if (subsubtype == "Polygon" && points.isNotEmpty) {
-      proj4.Point tLb72 = gl.epsg4326.transform(
-        gl.epsg31370,
+      proj4.Point tLb72 = crs.epsg4326.transform(
+        crs.epsg3812,
         proj4.Point(x: points.first.longitude, y: points.first.latitude),
       );
       coordinates = "$coordinates[${tLb72.x}, ${tLb72.y}]";
@@ -359,17 +360,17 @@ class Geometry {
 
       String polygon = "POLYGON ((";
       for (LatLng point in points) {
-        proj4.Point tLb72 = gl.epsg4326.transform(gl.epsg31370, proj4.Point(x: point.longitude, y: point.latitude));
+        proj4.Point tLb72 = crs.epsg4326.transform(crs.epsg3812, proj4.Point(x: point.longitude, y: point.latitude));
         polygon = "$polygon${tLb72.x} ${tLb72.y},";
       }
-      proj4.Point tLb72 = gl.epsg4326.transform(
-        gl.epsg31370,
+      proj4.Point tLb72 = crs.epsg4326.transform(
+        crs.epsg3812,
         proj4.Point(x: points.first.longitude, y: points.first.latitude),
       );
       polygon = "$polygon${tLb72.x} ${tLb72.y},";
       polygon = "${polygon.substring(0, polygon.length - 1)}))";
 
-      String request = "https://forestimator.gembloux.ulg.ac.be/api/anaSurf/layers/$layersAnaSurf/polygon/$polygon";
+      String request = crs.addCrsToRequest("https://forestimator.gembloux.ulg.ac.be/api/anaSurf/layers/$layersAnaSurf/polygon/$polygon");
       http.Response? res;
       try {
         res = await http.get(Uri.parse(request));
@@ -508,7 +509,7 @@ class Geometry {
     if (subsubtype.contains("MP")) {
       String coordinates = "";
       for (LatLng point in points) {
-        proj4.Point tLb72 = gl.epsg4326.transform(gl.epsg31370, proj4.Point(x: point.longitude, y: point.latitude));
+        proj4.Point tLb72 = crs.epsg4326.transform(crs.epsg3812, proj4.Point(x: point.longitude, y: point.latitude));
         coordinates = "[${tLb72.x}, ${tLb72.y}],$coordinates";
       }
       if (points.length > 1) {
@@ -534,12 +535,12 @@ class Geometry {
     } else if (subsubtype.contains("Point") || subsubtype.contains("Polygon")) {
       String coordinates = "";
       for (LatLng point in points) {
-        proj4.Point tLb72 = gl.epsg4326.transform(gl.epsg31370, proj4.Point(x: point.longitude, y: point.latitude));
+        proj4.Point tLb72 = crs.epsg4326.transform(crs.epsg3812, proj4.Point(x: point.longitude, y: point.latitude));
         coordinates = "$coordinates[${tLb72.x}, ${tLb72.y}],";
       }
       if (subsubtype == "Polygon") {
-        proj4.Point tLb72 = gl.epsg4326.transform(
-          gl.epsg31370,
+        proj4.Point tLb72 = crs.epsg4326.transform(
+          crs.epsg3812,
           proj4.Point(x: points.first.longitude, y: points.first.latitude),
         );
         coordinates = "[[$coordinates[${tLb72.x}, ${tLb72.y}]]]";
@@ -821,8 +822,8 @@ class Geometry {
   }
 
   Future runAnaPt() async {
-    proj4.Point ptBL72 = epsg4326.transform(
-      epsg31370,
+    proj4.Point ptBL72 = crs.epsg4326.transform(
+      crs.epsg3812,
       proj4.Point(x: points.first.longitude, y: points.first.latitude),
     );
     gl.requestedLayers.clear();
@@ -841,7 +842,7 @@ class Geometry {
         }
 
         String request =
-            "https://forestimator.gembloux.ulg.ac.be/api/anaPt/layers/$layersAnaPt/x/${ptBL72.x}/y/${ptBL72.y}";
+            crs.addCrsToRequest("https://forestimator.gembloux.ulg.ac.be/api/anaPt/layers/$layersAnaPt/x/${ptBL72.x}/y/${ptBL72.y}");
         try {
           var res = await http.get(Uri.parse(request));
           if (res.statusCode != 200) throw HttpException('${res.statusCode}');

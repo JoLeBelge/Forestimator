@@ -1,8 +1,9 @@
 import 'dart:math';
-import 'package:fforestimator/globals.dart' as gl;
 import 'package:flutter/material.dart';
 import 'package:proj4dart/proj4dart.dart' as proj4;
 import 'package:latlong2/latlong.dart';
+import 'package:fforestimator/tools/crs.dart' as crs;
+
 
 // Layer to record the path you made on the map with gps.
 class PathLayer {
@@ -94,8 +95,8 @@ class PathLayer {
 
   Offset _epsg4326ToEpsg31370(proj4.Point spPoint) {
     return Offset(
-      gl.epsg4326.transform(gl.epsg31370, spPoint).x,
-      gl.epsg4326.transform(gl.epsg31370, spPoint).y,
+      crs.epsg4326.transform(crs.epsg3812, spPoint).x,
+      crs.epsg4326.transform(crs.epsg3812, spPoint).y,
     );
   }
 
