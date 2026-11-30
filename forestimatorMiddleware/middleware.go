@@ -117,7 +117,7 @@ func main() {
 	lookupTable := make(map[string]string)
 
 	siteProxy := newProxy("http://localhost:47000")
-	devProxy := newProxy("http://localhost:47105")
+	devProxy := newProxy("http://localhost:47100")
 
 	listener, err := tls.Listen("tcp", ":443", tlsConfig)
 	if err != nil {

@@ -10,12 +10,12 @@ MAP
 	WEB
 		METADATA
 	    	"wms_label"           "Serveur WMS des cartes d'aptitudes du Fichier Ecologique des Essences"
-	    	"wms_onlineresource"  "http://gxgfservcarto.gxabt.ulg.ac.be/cgi-bin/aptitude_fee?"
-		"wms_service_onlineresource"   "http://gxgfservcarto.gxabt.ulg.ac.be/cgi-bin/aptitude_fee?"
+	    	"wms_onlineresource"  "https://gxgfservcarto.gxabt.ulg.ac.be/cgi-bin/aptitude_fee?"
 	    	"wms_srs"             "EPSG:31370 EPSG:3812"
 		"wms_enable_request"  "*"
 	  	END
   	END
+
 LAYER
    NAME "Aptitude_FEE_AG"
    TYPE RASTER

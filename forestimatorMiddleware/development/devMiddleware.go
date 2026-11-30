@@ -95,44 +95,6 @@ func main() {
 	}
 
 	go func() {
-
-		for loop {
-			forestimator.cmd = startForestimatorWebServer(workingDirectory)
-			log.Println(forestimator.cmd.Args)
-			forestimator.outPipe, _ = forestimator.cmd.StdoutPipe()
-			forestimator.errPipe, _ = forestimator.cmd.StderrPipe()
-			err := forestimator.cmd.Start()
-			if err == nil {
-				forestimator.starttime = time.Now()
-				log.Println(forestimator.cmd.Args)
-				go func() {
-					time.Sleep(100 * time.Millisecond)
-					forestimator.pid = getForestimatorPid("forestimatorWeb-dev")
-					t := strconv.Itoa(time.Now().Year()) + "." +
-						time.Now().Month().String() + "." +
-						strconv.Itoa(time.Now().Day()) + "." +
-						strconv.Itoa(time.Now().Hour()) + "." + strconv.Itoa(time.Now().Minute()) + "." + strconv.Itoa(time.Now().Second()) + "."
-					forestimator.infoDirName = workingDirectory + "/Forestimator/forestimatorMiddleware/logs/" + t + strconv.Itoa(forestimator.pid)
-					os.Mkdir(forestimator.infoDirName, os.ModePerm)
-					forestimator.started = true
-					log.Println("Started Forestimator web server. pid: " + strconv.Itoa(forestimator.pid))
-				}()
-			} else {
-				log.Println("Failed to start Forestimator web server")
-				log.Println(err)
-			}
-			forestimator.cmd.Wait()
-			forestimator.started = false
-			log.Println("Forestimator web server has stopped")
-			if !forestimator.debugMode {
-				log.Println("Restarting now...")
-			} else {
-				log.Println("Exiting now...")
-				loop = false
-			}
-		}
-	}()
-	go func() {
 		forestimator.proxy, _ = NewProxy("http://localhost:" + portForestimatorWeb)
 		for {
 
