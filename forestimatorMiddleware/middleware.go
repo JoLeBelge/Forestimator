@@ -81,7 +81,6 @@ func getCountryFromIP(ip string) (string, error) {
 }
 
 func main() {
-	whitelistBots := []string{"googlebot", "bingbot", "yandexbot", "duckduckbot", "baiduspider", "slurp", "facebookexternalhit", "twitterbot", "linkedinbot", "embedly", "quora link preview", "showyoubot", "outbrain", "pinterest/0.", "developers.google.com/+/web/snippet", "slackbot", "vkShare", "W3C_Validator", "redditbot", "Applebot"}
 	allowedCountries := []string{"intern", "BE", "FR", "DE", "LU", "NL", "CH"}
 	certCarto, err := tls.LoadX509KeyPair("/etc/letsencrypt/live/gxgfservcarto.gxabt.ulg.ac.be-0001/fullchain.pem", "/etc/letsencrypt/live/gxgfservcarto.gxabt.ulg.ac.be-0001/privkey.pem")
 	if err != nil {
@@ -115,10 +114,10 @@ func main() {
 		GetCertificate: getCertificates,
 	}
 
-	lookupTable := map[string]string{}
+	lookupTable := make(map[string]string)
 
 	siteProxy := newProxy("http://localhost:47000")
-	devProxy := newProxy("http://localhost:47100")
+	devProxy := newProxy("http://localhost:47105")
 
 	listener, err := tls.Listen("tcp", ":443", tlsConfig)
 	if err != nil {
@@ -151,13 +150,6 @@ func main() {
 				break
 			}
 		}
-		for _, allowed := range whitelistBots {
-			if strings.Contains(r.Header.Get("Host"), allowed) {
-				isAllowed = true
-				break
-			}
-		}
-
 		if !isAllowed {
 			log.Printf("[DENIED] IP: %s | Country: %s", ip, country)
 			http.Error(w, "Access denied from your location", http.StatusForbidden)

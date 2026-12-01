@@ -1941,6 +1941,11 @@ class _ChangeLoginInfo extends State<ChangeLoginInfo> {
   static bool google = false;
   static bool apple = false;
   static String choice = "";
+  static TextEditingController tecName = TextEditingController();
+  static TextEditingController tecForeName = TextEditingController();
+  static TextEditingController tecMail = TextEditingController();
+  static TextEditingController tecPw = TextEditingController();
+
   @override
   Widget build(BuildContext context) {
     return OrientationBuilder(
@@ -1955,104 +1960,177 @@ class _ChangeLoginInfo extends State<ChangeLoginInfo> {
             width: gl.dsp.orientation == Orientation.portrait ? 98 * gl.eqPx : 95 * gl.eqPx,
             child: Column(
               children: [
-                Row(
-                  children: [
-                    FloatingActionButton(
-                      onPressed: () {
-                        setState(() {
-                          loginWindow = !loginWindow;
-                          choice = "login";
-                        });
-                      },
-                      child: Text("Login avec mail et mot de passe"),
-                    ),
-                    FloatingActionButton(
-                      onPressed: () {
-                        setState(() {
-                          registerWindow = !registerWindow;
-                          choice = "register";
-                        });
-                      },
-                      child: Text("Créez un nouveau compte"),
-                    ),
-                    FloatingActionButton(
-                      onPressed: () {
-                        setState(() {
-                          facebook = !facebook;
-                          choice = "facebook";
-                        });
-                      },
-                      child: Text("Login Facebook"),
-                    ),
-                    FloatingActionButton(
-                      onPressed: () {
-                        setState(() {
-                          google = !google;
-                          choice = "google";
-                        });
-                      },
-                      child: Text("Login Google"),
-                    ),
-                    FloatingActionButton(
-                      onPressed: () {
-                        setState(() {
-                          apple = !apple;
-                          choice = "apple";
-                        });
-                      },
-                      child: Text("Login Apple"),
-                    ),
-                  ],
-                ),
-                Column(
-                  children: [
-                    TextButton(
-                      onPressed: () {
-                        PopupValueChange(
-                          "string",
-                          gl.login.usermail,
-                          (value) {
+                if (choice.isNotEmpty)
+                  Column(
+                    children: [
+                      SizedBox(
+                        width: gl.eqPx * 80,
+                        height: gl.eqPx * 15,
+                        child: FloatingActionButton(
+                          onPressed: () {
                             setState(() {
-                              gl.login.usermail = value;
+                              loginWindow = !loginWindow;
+                              choice = "";
                             });
                           },
-                          () {},
-                          () {
-                            setState(() {
-                              gl.login.usermail = gl.login.usermail;
-                            });
-                          },
-                        );
-                      },
-                      child: Text(
-                        "Votre Mail : ${gl.login.usermail ?? ""}",
-                        style: TextStyle(color: Colors.white, fontSize: gl.fontSizeM * gl.eqPx),
+                          child: Text("Retour"),
+                        ),
                       ),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        PopupValueChange(
-                          "string",
-                          gl.login.password,
-                          (value) {
+                    ],
+                  ),
+                if (choice.isEmpty)
+                  Column(
+                    children: [
+                      SizedBox(
+                        width: gl.eqPx * 80,
+                        height: gl.eqPx * 15,
+                        child: FloatingActionButton(
+                          onPressed: () {
                             setState(() {
-                              gl.login.password = value;
+                              loginWindow = !loginWindow;
+                              choice = "login";
                             });
                           },
-                          () {},
-                          () {
-                            setState(() {
-                              gl.login.password = gl.login.password;
-                            });
-                          },
-                        );
-                      },
-                      child: Text(
-                        "Mot de passe : ${gl.login.password ?? ""}",
-                        style: TextStyle(color: Colors.white, fontSize: gl.fontSizeM * gl.eqPx),
+                          child: Text("Login avec mail et mot de passe"),
+                        ),
                       ),
-                    ),
-                    if (loginWindow)
+                      SizedBox(
+                        width: gl.eqPx * 80,
+                        height: gl.eqPx * 15,
+                        child: FloatingActionButton(
+                          onPressed: () {
+                            setState(() {
+                              registerWindow = !registerWindow;
+                              choice = "register";
+                            });
+                          },
+                          child: Text("Créez un nouveau compte"),
+                        ),
+                      ),
+                      SizedBox(
+                        width: gl.eqPx * 80,
+                        height: gl.eqPx * 15,
+                        child: FloatingActionButton(
+                          onPressed: () {
+                            setState(() {
+                              facebook = !facebook;
+                              choice = "facebook";
+                            });
+                          },
+                          child: Text("Login Facebook"),
+                        ),
+                      ),
+                      SizedBox(
+                        width: gl.eqPx * 80,
+                        height: gl.eqPx * 15,
+                        child: FloatingActionButton(
+                          onPressed: () {
+                            setState(() {
+                              google = !google;
+                              choice = "google";
+                            });
+                          },
+                          child: Text("Login Google"),
+                        ),
+                      ),
+                      SizedBox(
+                        width: gl.eqPx * 80,
+                        height: gl.eqPx * 15,
+                        child: FloatingActionButton(
+                          onPressed: () {
+                            setState(() {
+                              apple = !apple;
+                              choice = "apple";
+                            });
+                          },
+                          child: Text("Login Apple"),
+                        ),
+                      ),
+                    ],
+                  ),
+                if (choice == "register")
+                  Column(
+                    children: [
+                      TextFormField(
+                        style: TextStyle(color: Colors.grey),
+                        controller: tecForeName,
+                      ),
+                      TextFormField(
+                        style: TextStyle(color: Colors.grey),
+                        controller: tecName,
+                      ),
+                      TextFormField(
+                        style: TextStyle(color: Colors.grey),
+                        controller: tecMail,
+                      ),
+                      TextFormField(
+                        style: TextStyle(color: Colors.grey),
+                        controller: tecPw,
+                      ),
+                      SizedBox(
+                        width: gl.eqPx * 80,
+                        height: gl.eqPx * 15,
+                        child: FloatingActionButton(
+                          onPressed: () {
+                            setState(() {
+                              gl.login.method = choice;
+                              gl.login.login(tecMail.text, tecPw.text, forename: tecForeName.text, name: tecName.text);
+                            });
+                          },
+                          child: Text("Créer un compte!"),
+                        ),
+                      ),
+                    ],
+                  )
+                else if (choice.isNotEmpty)
+                  Column(
+                    children: [
+                      TextButton(
+                        onPressed: () {
+                          PopupValueChange(
+                            "string",
+                            gl.login.usermail,
+                            (value) {
+                              setState(() {
+                                gl.login.usermail = value;
+                              });
+                            },
+                            () {},
+                            () {
+                              setState(() {
+                                gl.login.usermail = gl.login.usermail;
+                              });
+                            },
+                          );
+                        },
+                        child: Text(
+                          (gl.login.usermail ?? "").isEmpty ? "Votre Mail :" : "${gl.login.usermail}",
+                          style: TextStyle(color: Colors.white, fontSize: gl.fontSizeM * gl.eqPx),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          PopupValueChange(
+                            "string",
+                            gl.login.password,
+                            (value) {
+                              setState(() {
+                                gl.login.password = value;
+                              });
+                            },
+                            () {},
+                            () {
+                              setState(() {
+                                gl.login.password = gl.login.password;
+                              });
+                            },
+                          );
+                        },
+                        child: Text(
+                          (gl.login.password ?? "").isEmpty ? "Votre mot de passe" : "${gl.login.password}",
+                          style: TextStyle(color: Colors.white, fontSize: gl.fontSizeM * gl.eqPx),
+                        ),
+                      ),
                       FloatingActionButton(
                         onPressed: () async {
                           gl.login.method = choice;
@@ -2066,13 +2144,13 @@ class _ChangeLoginInfo extends State<ChangeLoginInfo> {
 
                         child: Icon(Icons.login, color: Colors.white),
                       ),
-                    if (loginWindow)
-                      Text(
-                        gl.login.token ?? "Pas de token",
-                        style: TextStyle(color: Colors.white, fontSize: gl.fontSizeM * gl.eqPx),
-                      ),
-                  ],
-                ),
+                      if (loginWindow)
+                        Text(
+                          gl.login.token ?? "Pas de token",
+                          style: TextStyle(color: Colors.white, fontSize: gl.fontSizeM * gl.eqPx),
+                        ),
+                    ],
+                  ),
               ],
             ),
           ),
@@ -4660,7 +4738,21 @@ class _ForestimatorSettingsUserData extends State<ForestimatorSettingsUserData> 
             lt.stroke(vertical: false, gl.eqPx, gl.eqPx * .5, gl.colorAgroBioTech),
             Row(
               children: [
-                ChangeLoginInfo(callbackOnStartTyping: () {}),
+                SizedBox(
+                  width: gl.eqPx * 80,
+                  height: gl.eqPx * 20,
+                  child: FloatingActionButton(
+                    onPressed: () {
+                      gl.refreshStack(() {
+                        popupForestimatorWindow(child: ChangeLoginInfo());
+                      });
+                    },
+                    child: Text(
+                      "Connectez vous",
+                      style: TextStyle(color: Colors.black, fontSize: gl.eqPx * gl.fontSizeM),
+                    ),
+                  ),
+                ),
                 SizedBox(
                   width: gl.eqPx * 30,
                   height: gl.eqPx * gl.iconSizeXS,
