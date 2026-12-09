@@ -1,3 +1,5 @@
+import 'package:fforestimator/globals.dart' as gl;
+
 import 'dart:convert';
 import 'dart:core';
 
@@ -10,9 +12,14 @@ import 'package:http/http.dart' as http;
 class Login {
   String? _token;
   String? get token => _token;
-  String? usermail = "";
-  String? password = "";
-  String? method = "login";
+  String name = "";
+  String forename = "";
+  String mail = "";
+  String password = "";
+
+  Login() {
+    deserialize();
+  }
 
   void setToken(String token) async {
     _token = token;
@@ -26,36 +33,122 @@ class Login {
     return _token != null;
   }
 
-  Future<void> login(String mail, String password, {String? name, String? forename}) async {
+  Future<String> auth(String mail, String method, {String? password, String? name, String? forename}) async {
     switch (method) {
       case "login":
-        await requestTokenFromServer(mail, password);
+        return await requestTokenFromServer(mail, password!) ? "ok" : "nok";
       case "register":
-        await registerOnServer(mail, password, name!, forename!);
+        return await registerOnServer(mail, password!, name!, forename!) ? "ok" : "nok";
+      case "reset":
+        return await resetPassword(mail) ? "ok" : "nok";
+      case "logout":
+      default:
+        return await logout() ? "ok" : "nok";
       //case "facebook": await signInWithFacebook();
     }
   }
 
-  Future<void> requestTokenFromServer(String mail, String password) async {
+  Future<bool> requestTokenFromServer(String mail, String password) async {
     String hashedPassword = sha256.convert(utf8.encode(password)).toString();
-    http.Response res = await http.post(
+    http.Response response = await http.post(
       Uri.parse('https://forestimator.gembloux.ulg.ac.be/dev/login'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'username': mail, 'password_hash': hashedPassword}), // Set body here
     );
-   
-    setToken(res.body.split('token:').length > 1 ? res.body.split('token:')[1].trim() : 'not registered on server');
-    return;
+    if (response.statusCode != 200 || response.body.split('token').length < 2) {
+      setToken('not registered on server');
+      return false;
+    }
+    setToken(response.body.split('token')[1].split(':"')[1].trim().split('"}')[0]);
+    return true;
   }
 
-  Future<void> registerOnServer(String mail, String password, String name, String forename) async {
+  Future<bool> registerOnServer(String mail, String password, String name, String forename) async {
     String hashedPassword = sha256.convert(utf8.encode(password)).toString();
-    http.Response res = await http.post(
+    http.Response response = await http.post(
       Uri.parse('https://forestimator.gembloux.ulg.ac.be/dev/register'),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'username': mail, 'name': name, 'forename': forename, 'password_hash': hashedPassword}), // Set body here
+      body: jsonEncode({'usermail': mail, 'username': name, 'userforename': forename, 'password_hash': hashedPassword}),
     );
-    return;
+    if (!(response.statusCode != 200 && response.bodyBytes[0] == 79 && response.bodyBytes[1] == 75)) {
+      gl.print("server said not OK to geometry");
+      return false;
+    }
+    return true;
+  }
+
+  Future<bool> resetPassword(String mail) async {
+    http.Response res = await http.post(
+      Uri.parse('https://forestimator.gembloux.ulg.ac.be/dev/reset'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'username': mail}), // Set body here
+    );
+    return true;
+  }
+
+  Future<bool> logout() async {
+    clearToken();
+    return true;
+  }
+
+  void serialize() async {
+    await gl.shared!.setStringList('UserDATA', <String>[name, forename, mail, password]);
+  }
+
+  void deserialize() {
+    List<String> data = gl.shared!.getStringList('UserDATA') ?? ["", "", "", ""];
+    if (data.length < 4) {
+      data.add("");
+    }
+    name = data[0];
+    forename = data[1];
+    mail = data[2];
+    password = data[3];
+  }
+
+  bool validUserData() {
+    return forename.isNotEmpty && mail.isNotEmpty && name.isNotEmpty && validMail(mail) && validPassword(password);
+  }
+
+  static bool validMail(String str) {
+    List<String> first = str.split("@");
+    if (first.length != 2) return false;
+    if (!first[1].contains(".")) return false;
+    List<String> second = first[1].split(".");
+    if (second.length != 2) return false;
+    if (second[1].isEmpty) return false;
+
+    for (int i = 0; i < first[0].length; i++) {
+      if (!_containsAllowedCharacters(first[0][i], ".!#\$&%'*+-/=?^_`{}|~") &&
+          !first[0][i].contains(RegExp(r'[A-Z]')) &&
+          !first[0][i].contains(RegExp(r'[a-z]')) &&
+          !first[0][i].contains(RegExp(r'[0-9]'))) {
+        return false;
+      }
+    }
+    for (int i = 0; i < first[1].length; i++) {
+      if (!_containsAllowedCharacters(first[1][i], ".-") &&
+          !first[1][i].contains(RegExp(r'[A-Z]')) &&
+          !first[1][i].contains(RegExp(r'[a-z]')) &&
+          !first[1][i].contains(RegExp(r'[0-9]'))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  static bool validPassword(String pw) {
+    return (pw.isNotEmpty && pw.length > 5 && pw.length < 10);
+  }
+
+  static bool _containsAllowedCharacters(String that, String allowed) {
+    String allowedCharacters = ".!#\$&%'*+-/=?^_`{}|~";
+    for (int j = 0; j < allowedCharacters.length; j++) {
+      if (that.contains(allowedCharacters[j])) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /*  final FirebaseAuth _auth = FirebaseAuth.instance;

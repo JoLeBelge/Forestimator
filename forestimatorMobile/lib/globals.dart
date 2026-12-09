@@ -39,63 +39,7 @@ bool modeDevelopper = false;
 bool modeSettings = false;
 bool modeMenuResults = false;
 
-class UserData {
-  static String name = "";
-  static String forename = "";
-  static String mail = "";
-
-  static void serialize() async {
-    await shared!.setStringList('UserDATA', <String>[name, forename, mail]);
-  }
-
-  static void deserialize() {
-    List<String> data = shared!.getStringList('UserDATA') ?? ["", "", ""];
-    name = data[0];
-    forename = data[1];
-    mail = data[2];
-  }
-
-  static bool validUserData() {
-    return UserData.forename.isNotEmpty && UserData.name.isNotEmpty && validMail(UserData.mail);
-  }
-
-  static bool validMail(String str) {
-    List<String> first = str.split("@");
-    if (first.length != 2) return false;
-    if (!first[1].contains(".")) return false;
-    List<String> second = first[1].split(".");
-    if (second.length != 2) return false;
-    if (second[1].isEmpty) return false;
-
-    for (int i = 0; i < first[0].length; i++) {
-      if (!_containsAllowedCharacters(first[0][i], ".!#\$&%'*+-/=?^_`{}|~") &&
-          !first[0][i].contains(RegExp(r'[A-Z]')) &&
-          !first[0][i].contains(RegExp(r'[a-z]')) &&
-          !first[0][i].contains(RegExp(r'[0-9]'))) {
-        return false;
-      }
-    }
-    for (int i = 0; i < first[1].length; i++) {
-      if (!_containsAllowedCharacters(first[1][i], ".-") &&
-          !first[1][i].contains(RegExp(r'[A-Z]')) &&
-          !first[1][i].contains(RegExp(r'[a-z]')) &&
-          !first[1][i].contains(RegExp(r'[0-9]'))) {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  static bool _containsAllowedCharacters(String that, String allowed) {
-    String allowedCharacters = ".!#\$&%'*+-/=?^_`{}|~";
-    for (int j = 0; j < allowedCharacters.length; j++) {
-      if (that.contains(allowedCharacters[j])) {
-        return true;
-      }
-    }
-    return false;
-  }
-}
+Login userData = Login();
 
 class Anim {
   static Offset get onScreenPosCenter => Offset(0, 0);
@@ -453,7 +397,7 @@ int selectedPathLayer = -1;
 int selectedPath = -1;
 
 // ajouter le code le la couche à la fin de cette requete. fonctionne que pour layerbase avec mRes <= 10m sinon je considère que c'est trop volumineux
-String queryApiRastDownload = "https://forestimator.gembloux.ulg.ac.be/api/rastPColor/layerCode";
+String queryApiRastDownload = "https://forestimator.gembloux.ulg.ac.be/dev/api/rastPColor/layerCode";
 
 String defaultLayer = "IGN";
 List<String> interfaceSelectedLCode = ["IGN"];
@@ -967,5 +911,3 @@ void repeatTimer(Future<bool> Function() timeupCall, bool Function() stop, int r
     });
   }
 }
-
-Login login = Login();

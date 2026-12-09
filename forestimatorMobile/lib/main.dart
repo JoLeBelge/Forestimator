@@ -89,8 +89,8 @@ class _MyApp extends State<MyApp> {
   Future _readPreference() async {
     gl.shared = await SharedPreferences.getInstance();
     gl.Mode.deserialize();
-    gl.UserData.deserialize();
-    gl.Mode.userDataFilled = gl.UserData.validUserData();
+    gl.userData.deserialize();
+    gl.Mode.userDataFilled = gl.userData.validUserData();
 
     final bool? modeDevelopper = gl.shared!.getBool('modeDevelopper');
     if (modeDevelopper != null) {

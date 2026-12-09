@@ -141,9 +141,9 @@ class _ForestimatorMapState extends State<ForestimatorMap> {
         }
 
         String request =
-            "https://forestimator.gembloux.ulg.ac.be/api/anaPt/layers/$layersAnaPt/epsg/3812/x/${ptBL72.x}/y/${ptBL72.y}";
+            "https://forestimator.gembloux.ulg.ac.be/dev/api/anaPt/layers/$layersAnaPt/epsg/3812/x/${ptBL72.x}/y/${ptBL72.y}";
         try {
-          var res = await http.get(Uri.parse(request));
+          var res = await http.get(Uri.parse(request), headers: {'Authorization': 'Bearer ${gl.userData.token}', 'Content-Type': 'application/json'});
           if (res.statusCode != 200) throw HttpException('${res.statusCode}');
           data = jsonDecode(res.body);
 
@@ -3973,9 +3973,9 @@ class _AnaPtPreview extends State<AnaPtPreview> {
     if (!gl.offlineMode && !gl.switcherMaps.first.offline) {
       if (internet) {
         String request =
-            "https://forestimator.gembloux.ulg.ac.be/api/anaPt/layers/${gl.getInterfaceSelectedLCode().first}/epsg/3812/x/${ptBL72.x}/y/${ptBL72.y}";
+            "https://forestimator.gembloux.ulg.ac.be/dev/api/anaPt/layers/${gl.getInterfaceSelectedLCode().first}/epsg/3812/x/${ptBL72.x}/y/${ptBL72.y}";
         try {
-          var res = await http.get(Uri.parse(request));
+          var res = await http.get(Uri.parse(request), headers:{ "Content-Type": "application/json" , });
           if (res.statusCode != 200) throw HttpException('${res.statusCode}');
           data = jsonDecode(res.body);
           setState(() {

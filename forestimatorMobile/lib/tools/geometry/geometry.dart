@@ -57,18 +57,14 @@ class Geometry {
     name = polygonName;
     Random randomColor = Random();
     setColorInside(Color.fromRGBO(randomColor.nextInt(256), randomColor.nextInt(256), randomColor.nextInt(256), 0.4));
-    setColorLine(
-      Color.fromRGBO((colorInside.r * 255).round(), (colorInside.g * 255).round(), (colorInside.b * 255).round(), 1.0),
-    );
+    setColorLine(Color.fromRGBO((colorInside.r * 255).round(), (colorInside.g * 255).round(), (colorInside.b * 255).round(), 1.0));
   }
 
   Geometry.point({String polygonName = ""}) {
     name = polygonName;
     Random randomColor = Random();
     setColorInside(Color.fromRGBO(randomColor.nextInt(256), randomColor.nextInt(256), randomColor.nextInt(256), 0.4));
-    setColorLine(
-      Color.fromRGBO((colorInside.r * 255).round(), (colorInside.g * 255).round(), (colorInside.b * 255).round(), 1.0),
-    );
+    setColorLine(Color.fromRGBO((colorInside.r * 255).round(), (colorInside.g * 255).round(), (colorInside.b * 255).round(), 1.0));
   }
 
   Geometry.polygon({String polygonName = ""}) {
@@ -76,9 +72,7 @@ class Geometry {
     name = polygonName;
     Random randomColor = Random();
     setColorInside(Color.fromRGBO(randomColor.nextInt(256), randomColor.nextInt(256), randomColor.nextInt(256), 0.4));
-    setColorLine(
-      Color.fromRGBO((colorInside.r * 255).round(), (colorInside.g * 255).round(), (colorInside.b * 255).round(), 1.0),
-    );
+    setColorLine(Color.fromRGBO((colorInside.r * 255).round(), (colorInside.g * 255).round(), (colorInside.b * 255).round(), 1.0));
   }
 
   Geometry.path({String polygonName = ""}) {
@@ -86,9 +80,7 @@ class Geometry {
     name = polygonName;
     Random randomColor = Random();
     setColorInside(Color.fromRGBO(randomColor.nextInt(256), randomColor.nextInt(256), randomColor.nextInt(256), 0.4));
-    setColorLine(
-      Color.fromRGBO((colorInside.r * 255).round(), (colorInside.g * 255).round(), (colorInside.b * 255).round(), 1.0),
-    );
+    setColorLine(Color.fromRGBO((colorInside.r * 255).round(), (colorInside.g * 255).round(), (colorInside.b * 255).round(), 1.0));
   }
 
   Geometry.dfciPoint({String polygonName = ""}) {
@@ -98,9 +90,7 @@ class Geometry {
     iconSize = 5;
     Random randomColor = Random();
     setColorInside(Color.fromRGBO(randomColor.nextInt(256), randomColor.nextInt(256), randomColor.nextInt(256), 0.4));
-    setColorLine(
-      Color.fromRGBO((colorInside.r * 255).round(), (colorInside.g * 255).round(), (colorInside.b * 255).round(), 1.0),
-    );
+    setColorLine(Color.fromRGBO((colorInside.r * 255).round(), (colorInside.g * 255).round(), (colorInside.b * 255).round(), 1.0));
   }
 
   Geometry.essencePoint({String polygonName = ""}) {
@@ -234,10 +224,7 @@ class Geometry {
       } else if (points.isEmpty) {
         refreshSelectedLinePoints(null);
       } else {
-        int selection =
-            (selectedPolyLinePoints[0] > selectedPolyLinePoints[1])
-                ? selectedPolyLinePoints[1]
-                : selectedPolyLinePoints[0];
+        int selection = (selectedPolyLinePoints[0] > selectedPolyLinePoints[1]) ? selectedPolyLinePoints[1] : selectedPolyLinePoints[0];
         refreshSelectedLinePoints(points[selection > points.length - 1 ? points.length - 1 : selection]);
       }
     }
@@ -329,10 +316,7 @@ class Geometry {
       coordinates = "$coordinates[${tLb72.x}, ${tLb72.y}],";
     }
     if (subsubtype == "Polygon" && points.isNotEmpty) {
-      proj4.Point tLb72 = crs.epsg4326.transform(
-        crs.epsg3812,
-        proj4.Point(x: points.first.longitude, y: points.first.latitude),
-      );
+      proj4.Point tLb72 = crs.epsg4326.transform(crs.epsg3812, proj4.Point(x: points.first.longitude, y: points.first.latitude));
       coordinates = "$coordinates[${tLb72.x}, ${tLb72.y}]";
     } else {
       if (coordinates.length > 1) {
@@ -363,17 +347,14 @@ class Geometry {
         proj4.Point tLb72 = crs.epsg4326.transform(crs.epsg3812, proj4.Point(x: point.longitude, y: point.latitude));
         polygon = "$polygon${tLb72.x} ${tLb72.y},";
       }
-      proj4.Point tLb72 = crs.epsg4326.transform(
-        crs.epsg3812,
-        proj4.Point(x: points.first.longitude, y: points.first.latitude),
-      );
+      proj4.Point tLb72 = crs.epsg4326.transform(crs.epsg3812, proj4.Point(x: points.first.longitude, y: points.first.latitude));
       polygon = "$polygon${tLb72.x} ${tLb72.y},";
       polygon = "${polygon.substring(0, polygon.length - 1)}))";
 
-      String request = crs.addCrsToRequest("https://forestimator.gembloux.ulg.ac.be/api/anaSurf/layers/$layersAnaSurf/polygon/$polygon");
+      String request = crs.addCrsToRequest("https://forestimator.gembloux.ulg.ac.be/dev/api/anaSurf/layers/$layersAnaSurf/polygon/$polygon");
       http.Response? res;
       try {
-        res = await http.get(Uri.parse(request));
+        res = await http.get(Uri.parse(request), headers: {'Authorization': 'Bearer ${gl.userData.token}', 'Content-Type': 'application/json'});
         if (res.statusCode != 200) throw HttpException('${res.statusCode}');
       } catch (e) {
         gl.print("Error surface analysing request");
@@ -520,10 +501,9 @@ class Geometry {
       String properties = "";
       properties = "$properties\"name\":\"$name\",";
       properties = "$properties\"objectid\":\"$identifier\",";
-      properties = "$properties\"nom_contact\":\"${gl.UserData.name} ${gl.UserData.forename}\",";
-      properties = "$properties\"contact\":\"${gl.UserData.mail}\",";
-      properties =
-          "$properties\"type\":\"${attributes[0].value.split(',')[attributes[0].value.split(',').length - 1]}\",";
+      properties = "$properties\"nom_contact\":\"${gl.userData.name} ${gl.userData.forename}\",";
+      properties = "$properties\"contact\":\"${gl.userData.mail}\",";
+      properties = "$properties\"type\":\"${attributes[0].value.split(',')[attributes[0].value.split(',').length - 1]}\",";
 
       String path =
           "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"geometry\":{\"type\":\"${getProperTypeForCarto(subsubtype)}\",\"coordinates\":$coordinates},\"properties\":{$properties}}]}";
@@ -539,10 +519,7 @@ class Geometry {
         coordinates = "$coordinates[${tLb72.x}, ${tLb72.y}],";
       }
       if (subsubtype == "Polygon") {
-        proj4.Point tLb72 = crs.epsg4326.transform(
-          crs.epsg3812,
-          proj4.Point(x: points.first.longitude, y: points.first.latitude),
-        );
+        proj4.Point tLb72 = crs.epsg4326.transform(crs.epsg3812, proj4.Point(x: points.first.longitude, y: points.first.latitude));
         coordinates = "[[$coordinates[${tLb72.x}, ${tLb72.y}]]]";
       } else {
         if (coordinates.length > 1) {
@@ -554,8 +531,8 @@ class Geometry {
       properties = "$properties\"objectid\":\"$identifier\",";
       properties = "$properties\"area\":\"$area\",";
       properties = "$properties\"perimeter\":\"$perimeter\",";
-      properties = "$properties\"nom_contact\":\"${gl.UserData.name} ${gl.UserData.forename}\",";
-      properties = "$properties\"contact\":\"${gl.UserData.mail}\",";
+      properties = "$properties\"nom_contact\":\"${gl.userData.name} ${gl.userData.forename}\",";
+      properties = "$properties\"contact\":\"${gl.userData.mail}\",";
       for (Attribute attribute in attributes) {
         properties = "$properties\"${attribute.name}\":\"${attribute.value.toString()}\",";
       }
@@ -563,7 +540,7 @@ class Geometry {
       String geometry =
           "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"geometry\":{\"type\":\"${getProperTypeForCarto(subsubtype)}\",\"coordinates\":$coordinates},\"properties\":{$properties}}]}";
 
-      request = "https://forestimator.gembloux.ulg.ac.be/api/polygFromMobile/$geometry";
+      request = "https://forestimator.gembloux.ulg.ac.be/dev/api/polygFromMobile/$geometry";
       if (askForDeletion) {
         request = "$request/action/remove";
       }
@@ -574,7 +551,7 @@ class Geometry {
     }
     http.Response? response;
     try {
-      response = await http.get(Uri.parse(request.replaceAll("'", "")));
+      response = await http.get(Uri.parse(request.replaceAll("'", "")), headers: {'Authorization': 'Bearer ${gl.userData.token}', 'Content-Type': 'application/json'});
       if (response.statusCode != 200) {
         throw HttpException('${response.statusCode}');
       }
@@ -782,14 +759,13 @@ class Geometry {
         Attribute(
           name: gl.shared!.getString('$name.$i.name')!,
           type: type,
-          value:
-              type == "string"
-                  ? gl.shared!.getString('$name.$i.val') ?? ""
-                  : type == "int"
-                  ? gl.shared!.getInt('$name.$i.val') ?? ""
-                  : type == "double"
-                  ? gl.shared!.getDouble('$name.$i.val') ?? ""
-                  : "unknown",
+          value: type == "string"
+              ? gl.shared!.getString('$name.$i.val') ?? ""
+              : type == "int"
+              ? gl.shared!.getInt('$name.$i.val') ?? ""
+              : type == "double"
+              ? gl.shared!.getDouble('$name.$i.val') ?? ""
+              : "unknown",
           visibleOnMapLabel: gl.shared!.getBool('$name.$i.visibleOnMapLabel') ?? false,
         ),
       );
@@ -822,10 +798,7 @@ class Geometry {
   }
 
   Future runAnaPt() async {
-    proj4.Point ptBL72 = crs.epsg4326.transform(
-      crs.epsg3812,
-      proj4.Point(x: points.first.longitude, y: points.first.latitude),
-    );
+    proj4.Point ptBL72 = crs.epsg4326.transform(crs.epsg3812, proj4.Point(x: points.first.longitude, y: points.first.latitude));
     gl.requestedLayers.clear();
     Map data;
 
@@ -841,10 +814,9 @@ class Geometry {
           }
         }
 
-        String request =
-            crs.addCrsToRequest("https://forestimator.gembloux.ulg.ac.be/api/anaPt/layers/$layersAnaPt/x/${ptBL72.x}/y/${ptBL72.y}");
+        String request = crs.addCrsToRequest("https://forestimator.gembloux.ulg.ac.be/dev/api/anaPt/layers/$layersAnaPt/x/${ptBL72.x}/y/${ptBL72.y}");
         try {
-          var res = await http.get(Uri.parse(request));
+          var res = await http.get(Uri.parse(request), headers: {'Authorization': 'Bearer ${gl.userData.token}', 'Content-Type': 'application/json'});
           if (res.statusCode != 200) throw HttpException('${res.statusCode}');
           data = jsonDecode(res.body);
 
@@ -885,8 +857,6 @@ class Geometry {
     gl.requestedLayers.removeWhere((element) => element.mRastValue == 0);
 
     // on les trie sur base des catégories de couches
-    gl.requestedLayers.sort(
-      (a, b) => gl.dico.getLayerBase(a.mCode).mGroupe.compareTo(gl.dico.getLayerBase(b.mCode).mGroupe),
-    );
+    gl.requestedLayers.sort((a, b) => gl.dico.getLayerBase(a.mCode).mGroupe.compareTo(gl.dico.getLayerBase(b.mCode).mGroupe));
   }
 }

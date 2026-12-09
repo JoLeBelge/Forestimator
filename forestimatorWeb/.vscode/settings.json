@@ -92,5 +92,6 @@
         "__locale": "cpp",
         "ios": "cpp",
         "locale": "cpp"
-    }
+    },
+    "cmake.sourceDirectory": "/home/tt/Work/ProjectsRazer/Forestimator/Forestimator/Forestimator/forestimatorWeb/libzippp"
 }

@@ -14,6 +14,7 @@ import 'package:fforestimator/tools/layout_tools.dart' as lt;
 import 'package:fforestimator/tools/geometry/geometry.dart';
 import 'package:fforestimator/tools/handle_permissions.dart';
 import 'package:fforestimator/tools/layer_downloader.dart';
+import 'package:fforestimator/tools/login.dart';
 import 'package:fforestimator/tools/pretty_print_nominatim_results.dart';
 import 'package:fforestimator/tools/pretty_print_polygon_results.dart';
 import 'package:flutter/material.dart';
@@ -1009,7 +1010,7 @@ class PopupUserData {
         height: gl.eqPx * 100,
         onAccept: () {
           gl.refreshStack(() {
-            if (gl.UserData.validUserData()) {
+            if (gl.userData.validUserData()) {
               gl.Mode.userDataFilled = true;
               gl.Mode.serialize();
               gl.stack.pop("usrData");
@@ -1022,17 +1023,17 @@ class PopupUserData {
         },
         onDecline: () {
           gl.refreshStack(() {
-            gl.UserData.forename = oldForename;
-            gl.UserData.name = oldName;
-            gl.UserData.mail = oldMail;
+            gl.userData.forename = oldForename;
+            gl.userData.name = oldName;
+            gl.userData.mail = oldMail;
             gl.stack.pop("usrData");
           });
         },
         onDiscard: () {
           gl.refreshStack(() {
-            gl.UserData.forename = oldForename;
-            gl.UserData.name = oldName;
-            gl.UserData.mail = oldMail;
+            gl.userData.forename = oldForename;
+            gl.userData.name = oldName;
+            gl.userData.mail = oldMail;
             gl.stack.pop("usrData");
           });
         },
@@ -1049,7 +1050,7 @@ class PopupUserData {
                 maxLengthEnforcement: MaxLengthEnforcement.enforced,
                 initialValue: oldName,
                 onChanged: (String str) {
-                  gl.UserData.name = str;
+                  gl.userData.name = str;
                 },
                 onTap: () => callbackOnStartTyping(),
                 onTapOutside: (pointer) {},
@@ -1067,7 +1068,7 @@ class PopupUserData {
                 initialValue: oldForename,
                 maxLengthEnforcement: MaxLengthEnforcement.enforced,
                 onChanged: (String str) {
-                  gl.UserData.forename = str;
+                  gl.userData.forename = str;
                 },
                 onTap: () => callbackOnStartTyping(),
                 onTapOutside: (pointer) {},
@@ -1082,10 +1083,10 @@ class PopupUserData {
               width: gl.menuBarLength * gl.eqPx,
               height: gl.menuBarThickness * gl.eqPx,
               initialValue: oldMail,
-              validate: gl.UserData.validMail,
+              validate: Login.validMail,
               onValid: (String str) {
-                gl.UserData.mail = str;
-                gl.UserData.serialize();
+                gl.userData.mail = str;
+                gl.userData.serialize();
               },
               onInvalid: (String str) {},
               onTap: () => callbackOnStartTyping(),
@@ -1946,6 +1947,19 @@ class _ChangeLoginInfo extends State<ChangeLoginInfo> {
   static TextEditingController tecMail = TextEditingController();
   static TextEditingController tecPw = TextEditingController();
 
+  void get resetStatics => {
+    loginWindow = false,
+    registerWindow = false,
+    facebook = false,
+    google = false,
+    apple = false,
+    choice = "",
+    tecName = TextEditingController(),
+    tecForeName = TextEditingController(),
+    tecMail = TextEditingController(),
+    tecPw = TextEditingController(),
+  };
+
   @override
   Widget build(BuildContext context) {
     return OrientationBuilder(
@@ -2013,6 +2027,19 @@ class _ChangeLoginInfo extends State<ChangeLoginInfo> {
                         child: FloatingActionButton(
                           onPressed: () {
                             setState(() {
+                              loginWindow = !loginWindow;
+                              choice = "reset";
+                            });
+                          },
+                          child: Text("Recréer votre mot de passe"),
+                        ),
+                      ),
+                      SizedBox(
+                        width: gl.eqPx * 80,
+                        height: gl.eqPx * 15,
+                        child: FloatingActionButton(
+                          onPressed: () {
+                            setState(() {
                               facebook = !facebook;
                               choice = "facebook";
                             });
@@ -2048,6 +2075,27 @@ class _ChangeLoginInfo extends State<ChangeLoginInfo> {
                       ),
                     ],
                   ),
+                if (choice == "reset")
+                  Column(
+                    children: [
+                      TextFormField(
+                        style: TextStyle(color: Colors.grey),
+                        controller: tecMail,
+                      ),
+                      SizedBox(
+                        width: gl.eqPx * 80,
+                        height: gl.eqPx * 15,
+                        child: FloatingActionButton(
+                          onPressed: () {
+                            setState(() {
+                              gl.userData.auth(tecMail.text, choice);
+                            });
+                          },
+                          child: Text("Envoyer"),
+                        ),
+                      ),
+                    ],
+                  ),
                 if (choice == "register")
                   Column(
                     children: [
@@ -2071,11 +2119,18 @@ class _ChangeLoginInfo extends State<ChangeLoginInfo> {
                         width: gl.eqPx * 80,
                         height: gl.eqPx * 15,
                         child: FloatingActionButton(
-                          onPressed: () {
-                            setState(() {
-                              gl.login.method = choice;
-                              gl.login.login(tecMail.text, tecPw.text, forename: tecForeName.text, name: tecName.text);
-                            });
+                          onPressed: () async {
+                            await gl.userData.auth(tecMail.text, choice, password: tecPw.text, forename: tecForeName.text, name: tecName.text) == "ok"
+                                ? setState(() {
+                                    gl.userData.mail = tecMail.text;
+                                    gl.userData.forename = tecForeName.text;
+                                    gl.userData.name = tecName.text;
+                                    gl.userData.password = tecPw.text;
+                                    resetStatics;
+                                  })
+                                : setState(() {
+                                    resetStatics;
+                                  });
                           },
                           child: Text("Créer un compte!"),
                         ),
@@ -2089,22 +2144,22 @@ class _ChangeLoginInfo extends State<ChangeLoginInfo> {
                         onPressed: () {
                           PopupValueChange(
                             "string",
-                            gl.login.usermail,
+                            gl.userData.mail,
                             (value) {
                               setState(() {
-                                gl.login.usermail = value;
+                                gl.userData.mail = value;
                               });
                             },
                             () {},
                             () {
                               setState(() {
-                                gl.login.usermail = gl.login.usermail;
+                                gl.userData.mail = gl.userData.mail;
                               });
                             },
                           );
                         },
                         child: Text(
-                          (gl.login.usermail ?? "").isEmpty ? "Votre Mail :" : "${gl.login.usermail}",
+                          gl.userData.mail.isEmpty ? "Votre Mail :" : gl.userData.mail,
                           style: TextStyle(color: Colors.white, fontSize: gl.fontSizeM * gl.eqPx),
                         ),
                       ),
@@ -2112,32 +2167,39 @@ class _ChangeLoginInfo extends State<ChangeLoginInfo> {
                         onPressed: () {
                           PopupValueChange(
                             "string",
-                            gl.login.password,
+                            gl.userData.password,
                             (value) {
                               setState(() {
-                                gl.login.password = value;
+                                gl.userData.password = value;
                               });
                             },
                             () {},
                             () {
                               setState(() {
-                                gl.login.password = gl.login.password;
+                                gl.userData.password = gl.userData.password;
                               });
                             },
                           );
                         },
                         child: Text(
-                          (gl.login.password ?? "").isEmpty ? "Votre mot de passe" : "${gl.login.password}",
+                          (gl.userData.password).isEmpty
+                              ? "Votre mot de passe"
+                              : () {
+                                  String it = "";
+                                  while (it.length < gl.userData.password.length) {
+                                    it = "$it*";
+                                  }
+                                  return it;
+                                }(),
                           style: TextStyle(color: Colors.white, fontSize: gl.fontSizeM * gl.eqPx),
                         ),
                       ),
                       FloatingActionButton(
                         onPressed: () async {
-                          gl.login.method = choice;
-                          await gl.login.login(gl.login.usermail ?? "", gl.login.password ?? "");
+                          await gl.userData.auth(gl.userData.mail, choice, password: gl.userData.password);
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             setState(() {
-                              gl.print("gl.login.username: ${gl.login.usermail} logged in with token: ${gl.login.token}");
+                              gl.print("gl.userData.username: ${gl.userData.mail} logged in with token: ${gl.userData.token}");
                             });
                           });
                         },
@@ -2146,7 +2208,7 @@ class _ChangeLoginInfo extends State<ChangeLoginInfo> {
                       ),
                       if (loginWindow)
                         Text(
-                          gl.login.token ?? "Pas de token",
+                          gl.userData.token ?? "Pas de token",
                           style: TextStyle(color: Colors.white, fontSize: gl.fontSizeM * gl.eqPx),
                         ),
                     ],
@@ -2228,10 +2290,10 @@ class PopupValueChange {
                       style: TextStyle(color: Colors.white),
                     )
                   : lt.ValidTextField(
-                      initialValue: gl.UserData.mail,
+                      initialValue: gl.userData.mail,
                       width: gl.menuBarLength * gl.eqPx,
                       height: gl.menuBarThickness * gl.eqPx,
-                      validate: gl.UserData.validMail,
+                      validate: Login.validMail,
                       onValid: (String str) {
                         valueChanged(str);
                       },
@@ -3057,7 +3119,7 @@ class _LayerPropertiesPage extends State<LayerPropertiesPage> {
                                                   child: IconButton(
                                                     style: lt.trNoPadButtonstyle,
                                                     onPressed: () {
-                                                      if (gl.UserData.forename.isEmpty || gl.UserData.name.isEmpty || gl.UserData.mail.isEmpty) {
+                                                      if (gl.userData.forename.isEmpty || gl.userData.name.isEmpty || gl.userData.mail.isEmpty) {
                                                         PopupUserData(
                                                           context,
                                                           () {},
@@ -3072,9 +3134,9 @@ class _LayerPropertiesPage extends State<LayerPropertiesPage> {
                                                               "Ne pas envoyer",
                                                             );
                                                           },
-                                                          oldForename: gl.UserData.forename,
-                                                          oldName: gl.UserData.name,
-                                                          oldMail: gl.UserData.mail,
+                                                          oldForename: gl.userData.forename,
+                                                          oldName: gl.userData.name,
+                                                          oldMail: gl.userData.mail,
                                                         );
                                                       } else {
                                                         PopupDoYouReally(
@@ -4735,24 +4797,24 @@ class _ForestimatorSettingsUserData extends State<ForestimatorSettingsUserData> 
         return Column(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
+            SizedBox(
+              width: gl.eqPx * 60,
+              height: gl.eqPx * 20,
+              child: FloatingActionButton(
+                onPressed: () {
+                  gl.refreshStack(() {
+                    popupForestimatorWindow(child: ChangeLoginInfo());
+                  });
+                },
+                child: Text(
+                  "Connectez vous",
+                  style: TextStyle(color: Colors.black, fontSize: gl.eqPx * gl.fontSizeM),
+                ),
+              ),
+            ),
             lt.stroke(vertical: false, gl.eqPx, gl.eqPx * .5, gl.colorAgroBioTech),
             Row(
               children: [
-                SizedBox(
-                  width: gl.eqPx * 80,
-                  height: gl.eqPx * 20,
-                  child: FloatingActionButton(
-                    onPressed: () {
-                      gl.refreshStack(() {
-                        popupForestimatorWindow(child: ChangeLoginInfo());
-                      });
-                    },
-                    child: Text(
-                      "Connectez vous",
-                      style: TextStyle(color: Colors.black, fontSize: gl.eqPx * gl.fontSizeM),
-                    ),
-                  ),
-                ),
                 SizedBox(
                   width: gl.eqPx * 30,
                   height: gl.eqPx * gl.iconSizeXS,
@@ -4772,18 +4834,18 @@ class _ForestimatorSettingsUserData extends State<ForestimatorSettingsUserData> 
                     onLongPress: () {
                       PopupValueChange(
                         "string",
-                        gl.UserData.forename,
+                        gl.userData.forename,
                         (value) {
                           setState(() {
-                            gl.UserData.forename = value;
-                            gl.Mode.userDataFilled = gl.UserData.validUserData();
+                            gl.userData.forename = value;
+                            gl.Mode.userDataFilled = gl.userData.validUserData();
                             gl.Mode.serialize();
                           });
                           widget.onChanged();
                         },
                         () {},
                         () {
-                          gl.UserData.serialize();
+                          gl.userData.serialize();
                         },
                       );
                     },
@@ -4794,7 +4856,7 @@ class _ForestimatorSettingsUserData extends State<ForestimatorSettingsUserData> 
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Text(
-                          gl.UserData.forename,
+                          gl.userData.forename,
                           style: TextStyle(color: Colors.black, fontSize: gl.eqPx * gl.fontSizeM),
                         ),
                       ),
@@ -4824,18 +4886,18 @@ class _ForestimatorSettingsUserData extends State<ForestimatorSettingsUserData> 
                     onLongPress: () {
                       PopupValueChange(
                         "string",
-                        gl.UserData.name,
+                        gl.userData.name,
                         (value) {
                           setState(() {
-                            gl.UserData.name = value;
-                            gl.Mode.userDataFilled = gl.UserData.validUserData();
+                            gl.userData.name = value;
+                            gl.Mode.userDataFilled = gl.userData.validUserData();
                             gl.Mode.serialize();
                           });
                           widget.onChanged();
                         },
                         () {},
                         () {
-                          gl.UserData.serialize();
+                          gl.userData.serialize();
                         },
                       );
                     },
@@ -4845,7 +4907,7 @@ class _ForestimatorSettingsUserData extends State<ForestimatorSettingsUserData> 
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Text(
-                          gl.UserData.name,
+                          gl.userData.name,
                           style: TextStyle(color: Colors.black, fontSize: gl.eqPx * gl.fontSizeM),
                         ),
                       ),
@@ -4881,18 +4943,18 @@ class _ForestimatorSettingsUserData extends State<ForestimatorSettingsUserData> 
                     onLongPress: () {
                       PopupValueChange(
                         "mail",
-                        gl.UserData.mail,
+                        gl.userData.mail,
                         (value) {
                           setState(() {
-                            gl.UserData.mail = value;
-                            gl.Mode.userDataFilled = gl.UserData.validUserData();
+                            gl.userData.mail = value;
+                            gl.Mode.userDataFilled = gl.userData.validUserData();
                             gl.Mode.serialize();
                           });
                           widget.onChanged();
                         },
                         () {},
                         () {
-                          gl.UserData.serialize();
+                          gl.userData.serialize();
                         },
                       );
                     },
@@ -4902,7 +4964,7 @@ class _ForestimatorSettingsUserData extends State<ForestimatorSettingsUserData> 
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Text(
-                          gl.UserData.mail,
+                          gl.userData.mail,
                           style: TextStyle(color: Colors.black, fontSize: gl.eqPx * gl.fontSizeM),
                         ),
                       ),
@@ -4944,9 +5006,9 @@ class _ForestimatorSettingsUserData extends State<ForestimatorSettingsUserData> 
                           gl.Mode.dfci = false;
                         });
                       },
-                      oldForename: gl.UserData.forename,
-                      oldName: gl.UserData.name,
-                      oldMail: gl.UserData.mail,
+                      oldForename: gl.userData.forename,
+                      oldName: gl.userData.name,
+                      oldMail: gl.userData.mail,
                     );
                   }
                   gl.refreshStack(() {});
@@ -4981,9 +5043,9 @@ class _ForestimatorSettingsUserData extends State<ForestimatorSettingsUserData> 
                           gl.Mode.essence = false;
                         });
                       },
-                      oldForename: gl.UserData.forename,
-                      oldName: gl.UserData.name,
-                      oldMail: gl.UserData.mail,
+                      oldForename: gl.userData.forename,
+                      oldName: gl.userData.name,
+                      oldMail: gl.userData.mail,
                     );
                   }
                   gl.refreshStack(() {});
