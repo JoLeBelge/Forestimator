@@ -100,6 +100,10 @@ int launchForestimator(int argc, char **argv)
         fileResource->suggestFileName("observationVoirie.db");
         server.addResource(fileResource, "/telechargement/voirie");
 
+        std::shared_ptr<Wt::WFileResource> fileResource2 = std::shared_ptr<Wt::WFileResource>(new Wt::WFileResource("application/x-sqlite3", dico->File("docroot") + "observationVoirie.db"));
+        fileResource2->suggestFileName("OGF-PNESM.db");
+        server.addResource(fileResource2, "/telechargement/OGF");
+
         std::shared_ptr<Wt::WFileResource> fileResource6 = std::shared_ptr<Wt::WFileResource>(new Wt::WFileResource("application/x-sqlite3", dico->File("docroot") + "validCarteEss.db"));
         fileResource6->suggestFileName("validCarteEss.db");
         server.addResource(fileResource6, "/telechargement/validCarteEss");
@@ -153,6 +157,11 @@ std::unique_ptr<Wt::WApplication> createWebAptitudeApplication(const Wt::WEnviro
     else if (env.internalPath() == "/stats_analytics")
     {
         auto app = std::make_unique<PageAnalytics>(env, dico->File("docroot") + "analytics.db");
+        return app;
+    }
+    else if (env.internalPath() == "/OGF")
+    {
+        auto app = std::make_unique<formOGF>(env, dico,dico->File("docroot") + "OGF-PNESM.db");
         return app;
     }
     else

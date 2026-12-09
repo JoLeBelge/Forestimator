@@ -61,6 +61,7 @@ SOURCES += main.cpp \
     ../carteApt/layerbase.cpp \
     api/stationdescresource.cpp \
     tools/tools.cpp \
+    OGF/formOGF.cpp\
 
 HEADERS += \
     ../carteApt/cdicoaptbase.h \
@@ -103,3 +104,4 @@ HEADERS += \
     ../stationDescriptor/rapidxml/rapidxml.hpp \
     ../stationDescriptor/rapidxml/rapidxml_iterators.hpp \
     tools/tools.hpp \
+    OGF/formOGF.h\

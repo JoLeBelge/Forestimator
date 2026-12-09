@@ -22,6 +22,7 @@ using namespace libzippp;
 #include "api/staticmapresource.h"
 #include "api/polygfrommobile.h"
 #include "api/voiriefrommobile.h"
+#include "OGF/formOGF.h"
 
 std::unique_ptr<Wt::WApplication> createWebAptitudeApplication(const Wt::WEnvironment &env, cDicoApt * dico);
 
