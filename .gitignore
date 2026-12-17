@@ -30,7 +30,8 @@ data/OGF.db*
 forestimatorWeb/*.o
 forestimatorWeb/launch.sh
 forestimatorWeb/forestimatorWeb
-forestimatorMiddleware/logs/*
+forestimatorMiddleware/logs
+forestimatorMiddleware/authentication
 forestimatorWeb/Makefile
 *.log
 forestimatorWeb/log.txt
