@@ -9,7 +9,10 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"os"
+	"os/exec"
 	"strings"
+	"sync"
 )
 
 func newProxy(target string) *httputil.ReverseProxy {
@@ -80,7 +83,28 @@ func getCountryFromIP(ip string) (string, error) {
 	return geo.Country, nil
 }
 
+func getCountryFromLookupTable(mu sync.RWMutex, lookupTable map[string]string, ip string) string {
+	mu.Lock()
+	defer mu.Unlock()
+	return lookupTable[ip]
+}
+
+func setCountryLookupTable(mu sync.RWMutex, lookupTable map[string]string, ip string, country string) {
+	mu.Lock()
+	defer mu.Unlock()
+	lookupTable[ip] = country
+}
+
 func main() {
+	cmd := exec.Command("certbot", "certonly", "--standalone", "--keep-until-expiring", "--quiet", "--expand", "-d", "gxgfservcarto.gxabt.ulg.ac.be ", "-d", "forestimator.gembloux.ulg.ac.be ", "-d", "appliprfw.gembloux.ulg.ac.be")
+
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+
+	err := cmd.Run()
+	if err != nil {
+	}
+
 	allowedCountries := []string{"intern", "BE", "FR", "DE", "LU", "NL", "CH"}
 	certCarto, err := tls.LoadX509KeyPair("/etc/letsencrypt/live/gxgfservcarto.gxabt.ulg.ac.be-0001/fullchain.pem", "/etc/letsencrypt/live/gxgfservcarto.gxabt.ulg.ac.be-0001/privkey.pem")
 	if err != nil {
@@ -115,9 +139,9 @@ func main() {
 	}
 
 	lookupTable := make(map[string]string)
-
+	var mu sync.RWMutex
 	siteProxy := newProxy("http://localhost:47000")
-	devProxy := newProxy("http://localhost:47100")
+	devProxy := newProxy("http://localhost:47105")
 
 	listener, err := tls.Listen("tcp", ":443", tlsConfig)
 	if err != nil {
@@ -132,7 +156,7 @@ func main() {
 			ips := strings.Split(ip, ",")
 			ip = strings.TrimSpace(ips[0])
 		}
-		country := lookupTable[ip]
+		country := getCountryFromLookupTable(mu, lookupTable, ip)
 		err := error(nil)
 		if country == "" {
 			country, err = getCountryFromIP(ip)
@@ -142,7 +166,7 @@ func main() {
 				return
 			}
 		}
-		lookupTable[ip] = country
+		setCountryLookupTable(mu, lookupTable, ip, country)
 		isAllowed := false
 		for _, allowed := range allowedCountries {
 			if strings.EqualFold(country, allowed) {
