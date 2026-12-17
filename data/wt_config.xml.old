@@ -1,0 +1,131 @@
+
+ <server>
+    <application-settings location="*">
+    	<properties>
+    	        	<property name="auth-mail-sender-name">Forestimator</property>
+        		<property name="auth-mail-sender-address">noreply-auth@forestimator.uliege.be</property>
+			<!-- You can use the following properties to configure SMTP settings -->
+			<!-- The host to identify as (defaults to localhost if not specified) -->
+			<property name="smtp-self-host">forestimator.gembloux.ulg.ac.be</property>
+			<!-- The SMTP host to connect to (defaults to localhost if not specified) -->
+			<property name="smtp-host">smtp.ulg.ac.be</property>
+			<!-- The SMTP port to connect to (defaults to 25 if not specified) -->
+			<property name="smtp-port">25</property>
+		</properties>
+		<session-management>
+			<timeout>600</timeout>
+
+
+		 	<plain-ajax-sessions-ratio-limit>0.3</plain-ajax-sessions-ratio-limit>
+		 	<sessions-threshold-for-dos-protection> 50</sessions-threshold-for-dos-protection>
+			<ajax-puzzle>true</ajax-puzzle>
+			<reload-is-new-session>false</reload-is-new-session>
+		</session-management>
+		<!--  par défaut 200, trop rapide, on y arrive pas-->
+		<double-click-timeout>500</double-click-timeout>
+
+		<progressive-bootstrap>true</progressive-bootstrap>
+		
+		<!--<session-id-cookie>false</session-id-cookie>
+        <cookie-checks>false</cookie-checks>-->
+
+		<!-- cette valeur dois être augmentée si l'utilisateur peut uploader des fichiers, sinon peux pas charger des shp de 2 Go -->
+		<max-request-size>20000</max-request-size>
+		<max-formdata-size>20000</max-formdata-size>
+		
+		<!-- Logger configuration
+		   This configures the logger. With the default configuration,
+		   everything except for debugging messages are logged.
+
+		   The configuration is a string that defines rules for
+		   enabling or disabling certain logging. It is a white-space
+		   delimited list of rules, and each rule is of the form:
+
+			 [-]level : enables (or disables) logging of messages of
+			 the given level; '*' is a wild-card that matches all
+			 levels
+
+			 [-]level:scope : enables (or disables) logging of
+			 messages of the given level and scope; '*' is a wild-card
+			 that matches all levels or scopes.  The default
+			 configuration is "* -debug", i.e. by default everything
+			 is logged, except for "debug" messages.
+
+		   Some other examples:
+
+			 "* -debug debug:wthttp": logs everything, including
+			 debugging messages of scope "wthttp", but no other
+			 debugging messages.
+
+			 "* -info -debug": disables logging of info messages
+			 in addition to debugging messages.
+
+		   Note debugging messages are only emitted when debugging
+		   has been enabled while building Wt.
+		  -->
+		<log-config>-info -debug</log-config>
+				   	<user-agents type="ajax" mode="black-list">
+		 		<user-agent>.*Crappy browser.*</user-agent> 
+			</user-agents>
+		
+		<user-agents type="bot">
+            <user-agent>.*Googlebot.*</user-agent>
+            <user-agent>.*msnbot.*</user-agent>
+            <user-agent>.*Slurp.*</user-agent>
+            <user-agent>.*Crawler.*</user-agent>
+            <user-agent>.*Bot.*</user-agent>
+            <user-agent>.*ia_archiver.*</user-agent>
+            <user-agent>.*Twiceler.*</user-agent>
+            <user-agent>.*Yandex.*</user-agent>
+            <user-agent>.*Nutch.*</user-agent>
+            <user-agent>.*MJ12bot.*</user-agent>
+            <user-agent>.*Baiduspider.*</user-agent>
+            <user-agent>.*Ezooms.*</user-agent>
+            <user-agent>.*Sogou web spider.*</user-agent>
+            <user-agent>.*AhrefsBot.*</user-agent>
+            <user-agent>.*bingbot.*</user-agent>
+            <user-agent>.*PetalBot.*</user-agent>
+            <user-agent>.*Barkrawler.*</user-agent>
+            <user-agent>.*barkrowler.*</user-agent>
+            <user-agent>.*Barkrowler.*</user-agent>
+            <user-agent>.*applebot.*</user-agent>
+            <user-agent>.*Applebot.*</user-agent>
+            <user-agent>.*Expanse.*</user-agent>
+            <user-agent>.*NetSystemsResearch.*</user-agent>
+            <user-agent>.*Turnitin.*</user-agent>
+            <user-agent>.*bot.*</user-agent>
+            <user-agent>^(?=\s*$)</user-agent><!-- empty string -->
+            <user-agent>.*CensysInspect.*</user-agent>
+            <user-agent>.*NetcraftSurveyAgent.*</user-agent>
+            
+            
+		</user-agents>
+		
+		<head-matter user-agent=".*Googlebot.*">
+	  		<meta name="robots" content="index" />
+		</head-matter>
+		<head-matter>
+			<!--<meta name="robots" content="all" /> -->
+			<!--<meta name="viewport" content="width=device-width, initial-scale=1"/> -->
+		</head-matter> 
+		
+		<!--<max-memory-request-size>5000</max-memory-request-size>-->
+		
+		<behind-reverse-proxy>true</behind-reverse-proxy>
+		<trusted-proxy-config>
+		  <original-ip-header>X-Forwarded-For</original-ip-header>
+		  <trusted-proxies>
+			<proxy>127.0.0.1</proxy>
+			<proxy>::1</proxy>
+		  </trusted-proxies>
+		</trusted-proxy-config>
+		
+		<log-file>log.txt</log-file>
+	</application-settings>
+
+
+
+ </server>
+
+
+

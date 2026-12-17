@@ -1,0 +1,6 @@
+pkill -f "activeWebMiddleware"
+pkill -f "devMiddleware"
+pkill -f "downloadServer"
+pkill -f "forestimatorWeb"
+pkill -f "forestimatorWeb-dev"
+pkill -f "middleware"
